@@ -136,14 +136,15 @@ class FlashForgePlugin(octoprint.plugin.SettingsPlugin,
 				displayName="FlashForge Plugin",
 				displayVersion=self._plugin_version,
 
-				# version check: github repository
+				# version check: GitHub releases of the maintained fork (upstream Mrnt is no longer
+				# maintained). Without a release in the fork no update is offered.
 				type="github_release",
-				user="Mrnt",
+				user="HIP70890",
 				repo="OctoPrint-FlashForge",
 				current=self._plugin_version,
 
 				# update method: pip
-				pip="https://github.com/Mrnt/OctoPrint-FlashForge/archive/{target_version}.zip"
+				pip="https://github.com/HIP70890/OctoPrint-FlashForge/archive/{target_version}.zip"
 			)
 		)
 
