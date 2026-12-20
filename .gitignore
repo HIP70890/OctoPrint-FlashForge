@@ -12,3 +12,5 @@
 *.egg-info
 *.orig
 *.codekit
+build/
+dist/
