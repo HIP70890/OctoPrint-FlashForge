@@ -8,6 +8,10 @@
 replaces `neverSendChecksum`) and `M146` is added to `feature.autoUppercaseBlocklist`. OctoPrint 1.x keeps the old
 behaviour.
 * Opt in to template autoescaping (warning on OctoPrint 1.11, enforced from 2.1).
+### Maintenance
+* Software Update check and plugin homepage now point to the maintained fork HIP70890/OctoPrint-FlashForge instead
+of the unmaintained upstream, so updates are only offered from releases of this fork.
+* Removed accidentally committed `build/` directory and ignore it.
 
 ## 0.2.6 (2020-10-15)
 ### Bug Fixes
