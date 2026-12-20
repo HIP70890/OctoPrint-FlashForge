@@ -1,6 +1,14 @@
 # OctoPrint-FlashForge Changelog
 
 
+## Unreleased
+### Compatibility
+* OctoPrint 2.x: the plugin failed to load (`KeyError: 'serial'`) because serial settings moved into the bundled
+`serial_connector` plugin. Connection defaults are now written to `plugins.serial_connector` (`sendChecksum: never`
+replaces `neverSendChecksum`) and `M146` is added to `feature.autoUppercaseBlocklist`. OctoPrint 1.x keeps the old
+behaviour.
+* Opt in to template autoescaping (warning on OctoPrint 1.11, enforced from 2.1).
+
 ## 0.2.6 (2020-10-15)
 ### Bug Fixes
 * Regression bug - made Upload to SD error checking too aggressive causing it to fail on some printers.

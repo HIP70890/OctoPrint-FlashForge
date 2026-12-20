@@ -66,14 +66,32 @@ class FlashForgePlugin(octoprint.plugin.SettingsPlugin,
 			'autoUppercaseBlacklist': ['M146']		# LED control requires lowercase r,g,b
 		}
 
-		for setting in self._conn_settings.keys():
-			octoprint.settings.settings().set(['serial', setting], self._conn_settings[setting])
+		if "serial" in default_settings:
+			# OctoPrint 1.x: serial settings live in the global "serial" tree
+			for setting in self._conn_settings.keys():
+				octoprint.settings.settings().set(['serial', setting], self._conn_settings[setting])
 
-		for setting in self._feature_settings.keys():
-			octoprint.settings.settings().set(["feature", setting], self._feature_settings[setting])
+			for setting in self._feature_settings.keys():
+				octoprint.settings.settings().set(["feature", setting], self._feature_settings[setting])
 
-		default_settings["serial"] = dict_merge(default_settings["serial"], self._conn_settings)
-		default_settings["feature"] = dict_merge(default_settings["feature"], self._feature_settings)
+			default_settings["serial"] = dict_merge(default_settings["serial"], self._conn_settings)
+			default_settings["feature"] = dict_merge(default_settings["feature"], self._feature_settings)
+		else:
+			# OctoPrint 2.x: serial communication moved into the bundled serial_connector plugin
+			# (settings under plugins.serial_connector), neverSendChecksum became sendChecksum=never
+			# and the uppercase blacklist is now called autoUppercaseBlocklist.
+			s = octoprint.settings.settings()
+			conn_settings = dict(self._conn_settings)
+			if conn_settings.pop('neverSendChecksum', False):
+				conn_settings['sendChecksum'] = "never"
+			for setting, value in conn_settings.items():
+				s.set(['plugins', 'serial_connector', setting], value, force=True)
+
+			blocklist = list(s.get(["feature", "autoUppercaseBlocklist"]) or [])
+			for cmd in self._feature_settings['autoUppercaseBlacklist']:
+				if cmd not in blocklist:
+					blocklist.append(cmd)
+			s.set(["feature", "autoUppercaseBlocklist"], blocklist)
 
 		self._logger.info("libusb1: {}".format(usb1.__version__))
 
@@ -92,6 +110,12 @@ class FlashForgePlugin(octoprint.plugin.SettingsPlugin,
 			ledStatus=1,
 			ledColor=[255, 255, 255]
 		)
+
+
+	##~~ TemplatePlugin mixin
+	def is_template_autoescaped(self):
+		# plugin ships no templates of its own; opt in to autoescaping (enforced from OctoPrint 2.1)
+		return True
 
 
 	##~~ AssetPlugin mixin
